@@ -1,0 +1,4 @@
+dynamic_site/.env
+dynamic_site/client/
+.DS_Store
+# dynamic_site/docker

@@ -7,7 +7,7 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./docker/caddy/data:/data 
+      - ./docker/caddy/data:/data
       - ./docker/caddy/config:/config
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./client:/var/www/html:ro
@@ -18,10 +18,10 @@ services:
     image: joomla:6.2.0-php8.4-fpm-alpine
     container_name: web-server-joomla
     environment:
-      JOOMLA_DB_HOST: db
-      JOOMLA_DB_USER: root
-      JOOMLA_DB_PASSWORD: root123
-      JOOMLA_DB_NAME: joomla
+      JOOMLA_DB_HOST: ${HOST}
+      JOOMLA_DB_USER: ${DBUSER}
+      JOOMLA_DB_PASSWORD: ${PASSWORD}
+      JOOMLA_DB_NAME: ${NAME}
     volumes:
       - ./client:/var/www/html
     depends_on:
@@ -32,12 +32,14 @@ services:
     image: yobasystems/alpine-mariadb:11.4
     container_name: web-server-mariadb
     environment:
-      MYSQL_ROOT_PASSWORD: root123
-      MYSQL_DATABASE: joomla
+      MYSQL_ROOT_PASSWORD: ${PASSWORD:?PASSWORD не задан в .env}
+      MYSQL_DATABASE: ${NAME:-joomla}
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mariadb", "-h", "127.0.0.1", "-u", "root", "-proot123", "joomla", "-e", "SELECT 1"]
+      test:
+        - CMD-SHELL
+        - mariadb -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" "$$MYSQL_DATABASE" -e "SELECT 1"
       interval: 5s
       timeout: 5s
       retries: 30
