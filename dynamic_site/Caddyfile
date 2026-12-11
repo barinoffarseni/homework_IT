@@ -1,0 +1,10 @@
+localhost {
+    tls internal
+    root * /var/www/html
+    php_fastcgi joomla:9000
+    file_server
+
+    handle /health {
+        respond 200
+    }
+}

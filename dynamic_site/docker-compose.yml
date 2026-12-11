@@ -1,0 +1,47 @@
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    container_name: web-server-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/caddy/data:/data 
+      - ./docker/caddy/config:/config
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./client:/var/www/html:ro
+    depends_on:
+      - joomla
+
+  joomla:
+    image: joomla:6.2.0-php8.4-fpm-alpine
+    container_name: web-server-joomla
+    environment:
+      JOOMLA_DB_HOST: db
+      JOOMLA_DB_USER: root
+      JOOMLA_DB_PASSWORD: root123
+      JOOMLA_DB_NAME: joomla
+    volumes:
+      - ./client:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: yobasystems/alpine-mariadb:11.4
+    container_name: web-server-mariadb
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: joomla
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mariadb", "-h", "127.0.0.1", "-u", "root", "-proot123", "joomla", "-e", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  db_data:
